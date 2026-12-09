@@ -1,0 +1,27 @@
+Project Title: Smart Parking ( proximity alert) & Anti-Collision Assistant (Mini ADAS)
+
+What We Will Build
+A real-time embedded automotive prototype that simulates a modern vehicle's reverse parking and collision-avoidance system. Using a static toy car tethered to a stationary breadboard "dashboard," the system continuously monitors the space behind the vehicle and reacts instantly to obstacles:
+
+Real-Time Distance & Speed Sensing: Measures the exact distance to rear obstacles via ultrasonic echo timing and calculates approach speed to trigger early collision warnings if the car reverses too fast.
+
+Multi-Stage Alerts: Dynamically switches between Safe (Green), Caution (Yellow), and Danger (Red) LEDs while adjusting a buzzer's beep frequency via PWM as the obstacle gets closer.
+
+Visual Radar Interface: Displays live distance, system status, and a graphical proximity bar on an OLED screen.
+
+Instant Emergency Override: Uses a hardware interrupt (EXTI) push button to immediately halt the system and lock the alert state—acting like a dedicated emergency brake circuit.
+
+Adaptive Feature (ADC) & Telemetry (UART): Automatically toggles a reverse light in low-light conditions (or lets the driver tune the danger threshold via a knob) while streaming live diagnostic data to a PC.
+
+Hardware Used
+Microcontroller: STM32F411 Black Pill (with ST-Link programmer)
+
+Distance Sensor: HC-SR04 Ultrasonic Sensor (mounted on the toy car's rear bumper)
+
+Display: 0.96" I²C OLED Screen (SSD1306)
+
+Visual & Audio Indicators: 3x LEDs (Green, Yellow, Red) with 220Ω–330Ω resistors, 1x Passive Buzzer
+
+Control & Adaptive Input: 1x Tactile Push Button (Emergency Stop) + 1x LDR Photoresistor or Potentiometer (ADC input)
+
+Demo Setup: Breadboard, jumper wires, and a small static toy car
