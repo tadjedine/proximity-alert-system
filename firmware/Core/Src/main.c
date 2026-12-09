@@ -23,7 +23,9 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "hcsr04.h"
+#include "buzzer.h"
+#include "alert.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -44,7 +46,8 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+volatile uint16_t g_distance_mm = HCSR04_OUT_OF_RANGE_MM;
+volatile AlertZone_t g_alert_zone = ALERT_ZONE_SAFE;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -90,7 +93,9 @@ int main(void)
   MX_TIM1_Init();
   MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
-
+  Buzzer_Init(&htim3, TIM_CHANNEL_3);
+  Alert_Init();
+  HCSR04_Init(&htim1, TIM_CHANNEL_1, TRIG_GPIO_Port, TRIG_Pin, GPIOA, GPIO_PIN_8);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -100,6 +105,13 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    uint32_t now_ms = HAL_GetTick();
+
+    HCSR04_Task(now_ms);
+    g_distance_mm = HCSR04_GetDistanceMm();
+
+    Alert_Task(now_ms, g_distance_mm);
+    g_alert_zone = Alert_GetZone();
   }
   /* USER CODE END 3 */
 }
@@ -150,7 +162,15 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
+void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
+{
+  HCSR04_CaptureCallback(htim);
+}
 
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+  Alert_OnButtonExti(GPIO_Pin);
+}
 /* USER CODE END 4 */
 
 /**

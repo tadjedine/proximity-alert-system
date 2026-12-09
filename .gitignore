@@ -1,0 +1,29 @@
+# Build outputs (STM32CubeIDE & CMake)
+Debug/
+Release/
+build/
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+*.o
+*.d
+*.su
+*.cyclo
+
+# STM32CubeMX cache & Eclipse / STM32CubeIDE per-machine settings
+.mxproject
+.metadata/
+*.launch
+firmware/STM32CubeIDE/.settings/language.settings.xml
+*.bak
+
+# VS Code / editor local files
+.vscode/
+*.code-workspace
+
+# OS / temporary files
+Thumbs.db
+.DS_Store
+*.tmp

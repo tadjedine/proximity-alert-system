@@ -1,0 +1,17 @@
+# Normalize text line endings across Windows/Linux/macOS forks
+* text=auto
+
+# Keep Eclipse/CubeIDE scripts and linker files clean
+*.c text
+*.h text
+*.s text
+*.ld text
+*.ioc text
+*.xml text
+*.md text
+*.txt text
+
+# Binary assets
+*.jpeg binary
+*.jpg binary
+*.png binary
