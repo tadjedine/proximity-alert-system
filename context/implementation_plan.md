@@ -46,6 +46,8 @@
 
 ## 3. Breadboard Wiring Guide (v1)
 
+> **Detailed step-by-step guide (for Black Pill seated in rows `b` & `f`):** [wiring_guide.md](./wiring_guide.md)
+
 1. **Ground Rail:** Black Pill `G` (GND) → breadboard blue `-` rail. Every component's ground connects here.
 2. **HC-SR04 Ultrasonic Sensor:**
    - `VCC` → Black Pill `5V` pin (requires 5 V).
