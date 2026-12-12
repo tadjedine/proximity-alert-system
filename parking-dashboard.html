@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parking dashboard</title>
+<style>
+:root{color-scheme:light;--bg:#f5f5f7;--panel:#fff;--ink:#1d1d1f;--mute:#6e6e73;--track:#e8e8ed;--blue:#0071e3;--safe:#34c759;--caution:#ff9f0a;--danger:#ff3b30;--zone:var(--mute)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#000;--panel:#1c1c1e;--ink:#f5f5f7;--mute:#98989d;--track:#2c2c2e}}
+body{margin:0;padding:32px 20px;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Inter,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:640px;margin:auto}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font-size:2rem;font-weight:700;letter-spacing:-.025em;margin:0 auto 0 0}
+button{font:inherit;font-size:.95rem;padding:9px 18px;border:0;border-radius:980px;background:var(--track);color:var(--blue);cursor:pointer}
+#connect{background:var(--blue);color:#fff}
+button:active{opacity:.7}
+section{background:var(--panel);border-radius:24px;padding:28px;margin-top:16px;text-align:center}
+#dist{font-size:clamp(3.5rem,17vw,6.5rem);font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#label{font-size:1.3rem;font-weight:600;color:var(--zone);margin-bottom:20px}
+svg{width:100%;display:block}
+#radar path{stroke-linecap:round;transition:stroke .2s}
+#line{stroke:var(--blue);stroke-width:2.5;stroke-linejoin:round}
+#status,small{color:var(--mute)}
+.chart{display:flex;gap:10px;margin:8px 0 14px}
+.scale{position:relative;width:2.2em;font-size:.8rem;color:var(--mute);text-align:right}
+.scale span{position:absolute;right:0;transform:translateY(-50%)}
+.chart svg{flex:1;height:180px;overflow:visible}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Parking dashboard</h1>
+  <button id="connect">Connect board</button>
+</header>
+<p id="status" role="status">Not connected.</p>
+<section>
+  <div id="dist">--</div>
+  <div id="label">Waiting for data</div>
+  <svg id="radar" viewBox="0 0 300 170" aria-hidden="true">
+    <rect x="115" y="0" width="70" height="28" rx="8" fill="var(--ink)"/>
+    <g fill="none" stroke-width="16">
+      <path id="a1" d="M128 40 Q150 52 172 40"/>
+      <path id="a2" d="M109 62 Q150 88 191 62"/>
+      <path id="a3" d="M90 85 Q150 125 210 85"/>
+      <path id="a4" d="M71 108 Q150 160 229 108"/>
+      <path id="a5" d="M52 130 Q150 196 248 130"/>
+    </g>
+  </svg>
+</section>
+<section>
+  <div class="chart">
+    <div class="scale"><span style="top:0">100</span><span style="top:25%">75</span><span style="top:50%">50</span><span style="top:75%">25</span><span style="top:100%">0</span></div>
+    <svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Distance in cm over the last 20 seconds">
+      <path d="M0 0H300M0 25H300M0 50H300M0 75H300M0 100H300" stroke="var(--track)" vector-effect="non-scaling-stroke" fill="none"/>
+      <polyline id="line" fill="none" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
+  <small>Distance (cm), last 20 seconds</small>
+</section>
+</main>
+<script>
+// The board sends one line per reading: distance_mm,zone   (zone 0 safe, 1 caution, 2 danger, 3 stop)
+const $ = id => document.getElementById(id);
+const zones = [["Safe","safe"],["Caution","caution"],["Danger","danger"],["Stopped","danger"]];
+const arcAt = [100,200,300,400,500]; // mm at which each arc lights, nearest first
+let history = [], lastData = 0, port = null;
+
+function show(mm, zone){
+  if(!zones[zone]) return;
+  lastData = Date.now();
+  const [name, color] = zones[zone];
+  document.documentElement.style.setProperty("--zone", `var(--${color})`);
+  $("dist").textContent = mm >= 4000 ? "Clear" : (mm/10).toFixed(1) + " cm";
+  $("label").textContent = name;
+  arcAt.forEach((limit,i) => $("a"+(i+1)).style.stroke = mm < limit ? `var(--${color})` : "var(--track)");
+  history.push({t:lastData, mm});
+  history = history.filter(p => lastData - p.t < 20000);
+  $("line").setAttribute("points", history.map(p =>
+    `${300 - (lastData-p.t)/20000*300},${100 - Math.min(p.mm,1000)/10}`).join(" "));
+}
+arcAt.forEach((_,i) => $("a"+(i+1)).style.stroke = "var(--track)");
+
+setInterval(() => {
+  if(lastData && Date.now() - lastData > 1500){
+    $("label").textContent = "No signal";
+    $("dist").textContent = "--";
+    document.documentElement.style.setProperty("--zone", "var(--mute)");
+    arcAt.forEach((_,i) => $("a"+(i+1)).style.stroke = "var(--track)");
+  }
+}, 500);
+
+$("connect").onclick = async () => {
+  if(!navigator.serial){ $("status").textContent = "Open this file in Chrome or Edge on a computer."; return; }
+  if(port) return;
+  try{
+    const chosen = await navigator.serial.requestPort();
+    await chosen.open({baudRate:115200});
+    port = chosen;
+  }catch(e){ $("status").textContent = "Could not connect. Close other serial apps and try again."; return; }
+  $("status").textContent = "Connected.";
+  const decoder = new TextDecoder();
+  let buffer = "";
+  const reader = port.readable.getReader();
+  try{
+    while(true){
+      const {value, done} = await reader.read();
+      if(done) break;
+      buffer += decoder.decode(value, {stream:true});
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+      for(const l of lines){
+        const m = l.trim().match(/^(\d+),([0-3])$/);
+        if(m) show(+m[1], +m[2]);
+      }
+    }
+  }catch(e){}
+  reader.releaseLock();
+  await port.close().catch(()=>{});
+  port = null;
+  $("status").textContent = "Board disconnected. Plug it in and connect again.";
+};
+</script>
+</body>
+</html>

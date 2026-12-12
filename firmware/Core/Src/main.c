@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "tim.h"
+#include "usb_device.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -26,6 +27,8 @@
 #include "hcsr04.h"
 #include "buzzer.h"
 #include "alert.h"
+#include <stdio.h>
+#include "usbd_cdc_if.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -92,6 +95,7 @@ int main(void)
   MX_GPIO_Init();
   MX_TIM1_Init();
   MX_TIM3_Init();
+  MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 2 */
   Buzzer_Init(&htim3, TIM_CHANNEL_3);
   Alert_Init();
@@ -112,6 +116,15 @@ int main(void)
 
     Alert_Task(now_ms, g_distance_mm);
     g_alert_zone = Alert_GetZone();
+    static uint32_t last_send = 0;
+    static char msg[24];
+    if (now_ms - last_send >= 100)
+    {
+        last_send = now_ms;
+        int len = snprintf(msg, sizeof msg, "%u,%u\n",
+                           (unsigned)g_distance_mm, (unsigned)g_alert_zone);
+        CDC_Transmit_FS((uint8_t *)msg, (uint16_t)len);
+    }
   }
   /* USER CODE END 3 */
 }
