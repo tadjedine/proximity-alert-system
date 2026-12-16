@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Parking Radar — Live STM32 Scope</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span id="connDot" class="status-dot offline" aria-hidden="true"></span>
+        <span class="brand-title">Radar Scope</span>
+        <span id="connLabel" class="conn-badge">Disconnected</span>
+      </div>
+
+      <div class="controls">
+        <span id="zonePill" class="zone-pill zone-safe">SAFE</span>
+
+        <div class="range-group" role="group" aria-label="Max range">
+          <button type="button" class="range-btn" data-range="400">40 cm</button>
+          <button type="button" class="range-btn active" data-range="800">80 cm</button>
+          <button type="button" class="range-btn" data-range="1500">150 cm</button>
+          <button type="button" class="range-btn" data-range="4000">400 cm</button>
+        </div>
+
+        <button type="button" id="connectBtn" class="connect-btn">Connect STM32</button>
+      </div>
+    </header>
+
+    <div id="compatBanner" class="compat-banner hidden" role="alert"></div>
+
+    <main class="scope-stage">
+      <canvas id="radarCanvas"></canvas>
+      <div id="estopOverlay" class="estop-overlay hidden">
+        EMERGENCY STOP &mdash; SERVO HALTED
+      </div>
+    </main>
+
+    <footer class="hud-bar">
+      <div class="hud-left">
+        <span class="hud-sub">STM32F411 &middot; HC-SR04 + SG90</span>
+        <span id="rateLabel" class="hud-rate">0 Hz</span>
+      </div>
+
+      <div class="hud-readouts">
+        <div class="readout">
+          <span class="readout-label">Angle</span>
+          <span id="angleValue" class="readout-value">--&deg;</span>
+        </div>
+        <div class="readout">
+          <span class="readout-label">Distance</span>
+          <span id="distanceValue" class="readout-value">-- cm</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

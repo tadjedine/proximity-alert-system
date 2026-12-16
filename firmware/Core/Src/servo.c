@@ -92,3 +92,18 @@ uint8_t Servo_GetAngle(void)
 {
     return s_angle_deg;
 }
+
+int8_t Servo_GetDir(void)
+{
+    return s_dir;
+}
+
+uint8_t Servo_GetMinAngle(void)
+{
+    return SERVO_SWEEP_MIN_DEG;
+}
+
+uint8_t Servo_GetMaxAngle(void)
+{
+    return SERVO_SWEEP_MAX_DEG;
+}

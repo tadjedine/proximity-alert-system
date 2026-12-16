@@ -15,6 +15,8 @@
    - `buzzer.c/.h` — `TIM3` PWM variable-frequency tone driver.
    - `alert.c/.h` — Distance zones (Safe / Caution / Danger with hysteresis), LED + buzzer patterns, and `EXTI` Emergency Stop / Mute.
    - `servo.c/.h` — `TIM4_CH3` (`PB8`) 50 Hz PWM radar sweep (`20°..160°`) for the HC-SR04 stand (pauses on `ESTOP`). *(Temporary `demo/radar-servo` branch)*
+   - `telemetry.c/.h` — Non-blocking USB CDC (`USB_OTG_FS` on `PA11`/`PA12`) streaming `RADAR,<ms>,<angle>,<dist_mm>,<zone>,<dir>,<estop>` at ~22 Hz and accepting PC commands (`PAUSE`, `RESUME`, `AUTO`, `AIM <deg>`, `PING`, `STATUS`).
+   - `web_radar/` — Live-only HTML5 Canvas + Web Serial API radar scope (`start_radar.bat` / `start_radar.ps1` / `node web_radar/server.mjs`).
    - `main.c` — Non-blocking control loop (`HAL_GetTick()`).
 3. **Step 3: Clean Git Baseline** *(Done)* — Added `.gitignore` (excludes `Debug/`, build outputs, IDE local settings) and committed v1 firmware on `main`.
 4. **Step 4: Breadboard Wiring & Step-by-Step Verification** — Flash and verify LEDs/Button → Buzzer → HC-SR04 one by one.
@@ -39,10 +41,11 @@
 | **Red LED** | Anode (`+`) | `PB14` | `GPIO_Output` (Push-Pull) | Danger zone (< 20 cm) or Emergency Stop |
 | **Push Button** | Pin 1 | `PB15` | `GPIO_EXTI15` (Falling Edge, Pull-Up) | Hardware interrupt Emergency Stop / Mute |
 | **SG90 Servo (Demo)** | `PWM` | `PB8` | `TIM4_CH3` (50 Hz PWM) | Sweeps HC-SR04 radar stand (`20°..160°`), halts on `ESTOP` |
+| **PC Radar Telemetry (Demo)** | `USB_DM` / `USB_DP` | `PA11` / `PA12` | `USB_OTG_FS` (Device CDC) | Virtual COM Port streaming live sweep telemetry over USB-C to `web_radar/` |
 | **ST-Link V2** | `SWDIO` / `SWCLK` | `PA13` / `PA14` | `SYS_SW` | Programming & live debugging |
 | *(v2 Reserved)* | `I2C1_SCL` / `SDA` | `PB6` / `PB7` | *(Leave free)* | Reserved for SSD1306 OLED |
 | *(v2 Reserved)* | `ADC1_IN1` | `PA1` | *(Leave free)* | Reserved for LDR / Potentiometer |
-| *(v2 Reserved)* | `USART1` / `USB` | `PA9, PA10` / `PA11, PA12` | *(Leave free)* | Reserved for PC Telemetry |
+| *(v2 Reserved)* | `USART1` | `PA9, PA10` | *(Leave free)* | Reserved for optional hardware UART |
 
 ---
 

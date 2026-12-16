@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "tim.h"
+#include "usb_device.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -27,6 +28,7 @@
 #include "buzzer.h"
 #include "alert.h"
 #include "servo.h"
+#include "telemetry.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -95,11 +97,13 @@ int main(void)
   MX_TIM1_Init();
   MX_TIM3_Init();
   MX_TIM4_Init();
+  MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 2 */
   Buzzer_Init(&htim3, TIM_CHANNEL_3);
   Alert_Init();
   Servo_Init(&htim4, TIM_CHANNEL_3);
   HCSR04_Init(&htim1, TIM_CHANNEL_1, TRIG_GPIO_Port, TRIG_Pin, GPIOA, GPIO_PIN_8);
+  Telemetry_Init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -118,8 +122,23 @@ int main(void)
     g_alert_zone = Alert_GetZone();
 
     /* Radar servo sweeps continuously and halts immediately during Emergency Stop. */
-    Servo_SweepTask(now_ms, (uint8_t)(g_alert_zone == ALERT_ZONE_ESTOP));
+    uint8_t estop_active = (uint8_t)(g_alert_zone == ALERT_ZONE_ESTOP);
+    if (!estop_active && Telemetry_IsManualMode())
+    {
+      Servo_SetAngle(Telemetry_GetManualAngle());
+    }
+    else
+    {
+      Servo_SweepTask(now_ms, (uint8_t)(estop_active || Telemetry_IsSweepPaused()));
+    }
     g_servo_angle_deg = Servo_GetAngle();
+
+    Telemetry_Task(now_ms,
+                   g_servo_angle_deg,
+                   g_distance_mm,
+                   (uint8_t)g_alert_zone,
+                   Servo_GetDir(),
+                   estop_active);
   }
   /* USER CODE END 3 */
 }

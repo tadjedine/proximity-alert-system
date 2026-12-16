@@ -239,3 +239,20 @@ Point the HC-SR04 at open space, then slowly move your hand closer to it:
 2. Open the **Live Expressions** tab and add:
    - `g_distance_mm` (live filtered distance in millimeters)
    - `g_alert_zone` (`0` = SAFE, `1` = CAUTION, `2` = DANGER, `3` = ESTOP)
+   - `g_servo_angle_deg` (current servo sweep angle `20..160`)
+
+---
+
+## 5. Demo Branch Add-On: SG90 Servo Sweep + Live Web Radar (`demo/radar-servo`)
+
+### Step G: Wire the SG90 Servo (`PB8` / `TIM4_CH3`)
+1. **Signal (`Orange` / `Yellow` wire)** → **`B8` (`row a`, left Pin 16)**.
+2. **Power (`Red` wire)** → **`5V` rail** (or an external 5 V supply with its `-` connected to the common `GND` rail if your USB port browns out when the servo moves).
+3. **Ground (`Brown` / `Black` wire)** → **blue `(-)` `GND` rail**.
+4. Mount the **HC-SR04** on top of the SG90 horn with enough slack on its 4 jumper wires so it can sweep `20°..160°` without pulling loose.
+
+### Step H: Run the Live Web Radar
+No extra USB-UART adapter is needed — the firmware streams over the Black Pill's built-in **USB-C port** (`PA11`/`PA12` Virtual COM Port) at `115200` baud:
+1. Make sure the Black Pill is connected to your PC with a **data-capable USB-C cable** and flashed with the latest `demo/radar-servo` firmware.
+2. Launch the web radar from the repository root (`node web_radar/server.mjs`, `start_radar.bat`, or `.\start_radar.ps1`).
+3. Open `http://127.0.0.1:5173` in **Google Chrome** or **Microsoft Edge**, click **Connect STM32**, and select **STM32 Virtual ComPort (COMx)**.

@@ -26,4 +26,15 @@ void Servo_SweepTask(uint32_t now_ms, uint8_t paused);
  */
 uint8_t Servo_GetAngle(void);
 
+/**
+ * @brief Return the current sweep direction (+1 increasing, -1 decreasing).
+ */
+int8_t Servo_GetDir(void);
+
+/**
+ * @brief Return configured minimum and maximum sweep angles in degrees.
+ */
+uint8_t Servo_GetMinAngle(void);
+uint8_t Servo_GetMaxAngle(void);
+
 #endif /* SERVO_H */
