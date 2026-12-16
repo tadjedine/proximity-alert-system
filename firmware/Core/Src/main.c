@@ -26,6 +26,7 @@
 #include "hcsr04.h"
 #include "buzzer.h"
 #include "alert.h"
+#include "servo.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -48,6 +49,7 @@
 /* USER CODE BEGIN PV */
 volatile uint16_t g_distance_mm = HCSR04_OUT_OF_RANGE_MM;
 volatile AlertZone_t g_alert_zone = ALERT_ZONE_SAFE;
+volatile uint8_t g_servo_angle_deg = 90U;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -92,9 +94,11 @@ int main(void)
   MX_GPIO_Init();
   MX_TIM1_Init();
   MX_TIM3_Init();
+  MX_TIM4_Init();
   /* USER CODE BEGIN 2 */
   Buzzer_Init(&htim3, TIM_CHANNEL_3);
   Alert_Init();
+  Servo_Init(&htim4, TIM_CHANNEL_3);
   HCSR04_Init(&htim1, TIM_CHANNEL_1, TRIG_GPIO_Port, TRIG_Pin, GPIOA, GPIO_PIN_8);
   /* USER CODE END 2 */
 
@@ -112,6 +116,10 @@ int main(void)
 
     Alert_Task(now_ms, g_distance_mm);
     g_alert_zone = Alert_GetZone();
+
+    /* Radar servo sweeps continuously and halts immediately during Emergency Stop. */
+    Servo_SweepTask(now_ms, (uint8_t)(g_alert_zone == ALERT_ZONE_ESTOP));
+    g_servo_angle_deg = Servo_GetAngle();
   }
   /* USER CODE END 3 */
 }

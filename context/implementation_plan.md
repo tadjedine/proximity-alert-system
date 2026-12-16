@@ -14,6 +14,7 @@
    - `hcsr04.c/.h` — 10 µs trigger + `TIM1` Input Capture echo measurement.
    - `buzzer.c/.h` — `TIM3` PWM variable-frequency tone driver.
    - `alert.c/.h` — Distance zones (Safe / Caution / Danger with hysteresis), LED + buzzer patterns, and `EXTI` Emergency Stop / Mute.
+   - `servo.c/.h` — `TIM4_CH3` (`PB8`) 50 Hz PWM radar sweep (`20°..160°`) for the HC-SR04 stand (pauses on `ESTOP`). *(Temporary `demo/radar-servo` branch)*
    - `main.c` — Non-blocking control loop (`HAL_GetTick()`).
 3. **Step 3: Clean Git Baseline** *(Done)* — Added `.gitignore` (excludes `Debug/`, build outputs, IDE local settings) and committed v1 firmware on `main`.
 4. **Step 4: Breadboard Wiring & Step-by-Step Verification** — Flash and verify LEDs/Button → Buzzer → HC-SR04 one by one.
@@ -37,6 +38,7 @@
 | **Yellow LED** | Anode (`+`) | `PB13` | `GPIO_Output` (Push-Pull) | Caution zone (20–50 cm) |
 | **Red LED** | Anode (`+`) | `PB14` | `GPIO_Output` (Push-Pull) | Danger zone (< 20 cm) or Emergency Stop |
 | **Push Button** | Pin 1 | `PB15` | `GPIO_EXTI15` (Falling Edge, Pull-Up) | Hardware interrupt Emergency Stop / Mute |
+| **SG90 Servo (Demo)** | `PWM` | `PB8` | `TIM4_CH3` (50 Hz PWM) | Sweeps HC-SR04 radar stand (`20°..160°`), halts on `ESTOP` |
 | **ST-Link V2** | `SWDIO` / `SWCLK` | `PA13` / `PA14` | `SYS_SW` | Programming & live debugging |
 | *(v2 Reserved)* | `I2C1_SCL` / `SDA` | `PB6` / `PB7` | *(Leave free)* | Reserved for SSD1306 OLED |
 | *(v2 Reserved)* | `ADC1_IN1` | `PA1` | *(Leave free)* | Reserved for LDR / Potentiometer |
